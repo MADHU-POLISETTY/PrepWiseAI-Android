@@ -44,13 +44,38 @@ class InterviewRepositoryImpl @Inject constructor(
             
             if (questions.isEmpty()) {
                 // Fallback to static mock questions if Firestore is empty for this category
-                Resource.Success(generateMockQuestions(category))
+                val mockQuestions = if (type == InterviewType.GROUP_DISCUSSION) {
+                    generateGdQuestions(category)
+                } else {
+                    generateMockQuestions(category)
+                }
+                Resource.Success(mockQuestions)
             } else {
                 Resource.Success(questions)
             }
         } catch (e: Exception) {
-            Resource.Success(generateMockQuestions(category)) // Fallback on error
+            val fallback = if (type == InterviewType.GROUP_DISCUSSION) {
+                generateGdQuestions(category)
+            } else {
+                generateMockQuestions(category)
+            }
+            Resource.Success(fallback) // Fallback on error
         }
+    }
+
+    private fun generateGdQuestions(category: String): List<Question> {
+        return listOf(
+            Question(
+                text = "What is your take on the current state of $category and its impact on society?",
+                category = category,
+                explanation = "Express your views clearly and back them with facts."
+            ),
+            Question(
+                text = "How do you think we can resolve the challenges associated with $category?",
+                category = category,
+                explanation = "Provide constructive solutions and leadership perspectives."
+            )
+        )
     }
 
     private fun generateMockQuestions(category: String): List<Question> {
